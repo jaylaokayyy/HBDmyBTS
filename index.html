@@ -4,12 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BTS 生日應援咖啡廳整理 | ARMY Support Map</title>
-    <!-- 引入 Tailwind CSS 進行快速排版 -->
+    <!-- 引入 Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- 引入 FontAwesome 圖示庫 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* 自訂 BTS 應援紫主題色與細節樣式 */
         :root {
             --bts-purple: #7C3AED;
             --bts-purple-light: #EDE9FE;
@@ -31,7 +30,6 @@
             border-color: var(--bts-purple) !important;
             font-weight: 600;
         }
-        /* 隱藏捲軸但保留滑動功能（手機版分類列用） */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -58,39 +56,51 @@
     <!-- 主內容區 -->
     <main class="max-w-6xl mx-auto px-4 py-8">
         
-        <!-- 篩選控制面板 -->
-        <section class="bg-white rounded-2xl shadow-sm border border-purple-100 p-5 mb-8">
+        <!-- 篩選與搜尋控制面板 -->
+        <section class="bg-white rounded-2xl shadow-sm border border-purple-100 p-5 mb-8 space-y-5">
             
+            <!-- 0. 關鍵字搜尋列 -->
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-purple-400"></i>
+                <input type="text" id="search-input" oninput="handleSearch(this.value)" 
+                    placeholder="搜尋活動名稱、咖啡廳店名、地鐵站/路名、應援物或主辦帳號..." 
+                    class="w-full pl-11 pr-10 py-3 rounded-xl border border-purple-200 bg-purple-50/30 focus:bg-white focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm transition">
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-circle-xmark"></i>
+                </button>
+            </div>
+
             <!-- 1. 成員大分類 -->
-            <div class="mb-5">
+            <div>
                 <label class="block text-xs font-bold uppercase tracking-wider text-purple-600 mb-2">
                     <i class="fa-solid fa-user-group mr-1"></i> 選擇成員 / 團體
                 </label>
-                <div id="member-filters" class="flex flex-wrap gap-2">
-                    <!-- 由 JS 動態生成按鈕 -->
-                </div>
+                <div id="member-filters" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <hr class="border-purple-50 my-4">
+            <hr class="border-purple-50">
 
-            <!-- 2. 地點分類 (國家與城市連動) -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- 2. 地點分類 & 活動狀態篩選 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-purple-600 mb-2">
                         <i class="fa-solid fa-earth-asia mr-1"></i> 國家 / 地區
                     </label>
-                    <div id="country-filters" class="flex flex-wrap gap-2">
-                        <!-- 由 JS 動態生成按鈕 -->
-                    </div>
+                    <div id="country-filters" class="flex flex-wrap gap-2"></div>
                 </div>
 
                 <div id="city-filter-container" class="hidden">
                     <label class="block text-xs font-bold uppercase tracking-wider text-purple-600 mb-2">
                         <i class="fa-solid fa-location-dot mr-1"></i> 詳細城市
                     </label>
-                    <div id="city-filters" class="flex flex-wrap gap-2">
-                        <!-- 由 JS 動態生成按鈕 -->
-                    </div>
+                    <div id="city-filters" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-purple-600 mb-2">
+                        <i class="fa-regular fa-clock mr-1"></i> 活動狀態與推薦
+                    </label>
+                    <div id="status-filters" class="flex flex-wrap gap-2"></div>
                 </div>
             </div>
         </section>
@@ -106,16 +116,14 @@
         </div>
 
         <!-- 應援卡片網格區 -->
-        <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-            <!-- 由 JS 動態渲染卡片 -->
-        </div>
+        <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
 
         <!-- 無資料時的提示 -->
         <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-purple-200">
             <div class="text-4xl mb-3">🥺</div>
-            <p class="text-gray-500 font-medium">目前這個分類還沒有收錄應援活動喔！</p>
+            <p class="text-gray-500 font-medium">找不到符合條件的應援活動喔！</p>
             <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-purple-600 text-white text-sm rounded-lg hover:bg-purple-700 transition">
-                查看全部應援
+                清除篩選條件
             </button>
         </div>
 
@@ -130,18 +138,14 @@
     <!-- 燈箱模式 (Lightbox Modal)                   -->
     <!-- ========================================== -->
     <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 select-none">
-        
-        <!-- 關閉按鈕 -->
         <button onclick="closeLightbox()" class="absolute top-5 right-5 text-white/80 hover:text-white text-3xl z-50 w-10 h-10 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
-        <!-- 上一張按鈕 -->
         <button id="lightbox-prev" onclick="changeLightboxImage(-1)" class="absolute left-3 md:left-8 text-white/80 hover:text-white text-2xl z-50 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
             <i class="fa-solid fa-chevron-left"></i>
         </button>
 
-        <!-- 圖片展示區 -->
         <div class="relative max-w-4xl max-h-[85vh] flex flex-col items-center">
             <img id="lightbox-img" src="" alt="應援預覽圖" class="max-h-[75vh] max-w-full object-contain rounded-lg shadow-2xl">
             <div class="mt-4 text-center text-white">
@@ -150,7 +154,6 @@
             </div>
         </div>
 
-        <!-- 下一張按鈕 -->
         <button id="lightbox-next" onclick="changeLightboxImage(1)" class="absolute right-3 md:right-8 text-white/80 hover:text-white text-2xl z-50 w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition">
             <i class="fa-solid fa-chevron-right"></i>
         </button>
@@ -160,7 +163,7 @@
     <!-- JavaScript 資料與邏輯區                     -->
     <!-- ========================================== -->
     <script>
-        // 1. 定義分類結構
+        // 1. 分類與選項設定
         const MEMBERS = ["全部", "團體", "RM", "Jin", "SUGA", "j-hope", "Jimin", "V", "Jung Kook"];
         
         const LOCATIONS = {
@@ -169,23 +172,30 @@
             "台灣": ["全部台灣", "台北", "其他縣市"]
         };
 
-        // 2. 應援活動資料庫 (未來新增活動只要在這裡複製貼上並修改內容即可！)
+        const STATUS_OPTIONS = ["全部狀態", "進行中", "即將開始", "已結束", "⭐ 推薦前往"];
+
+        // 2. 應援活動資料庫
+        // 💡 說明：系統會根據 startDate 與 endDate（格式 YYYY-MM-DD）自動計算目前是「即將開始」、「進行中」還是「已結束」！
         const EVENTS_DATA = [
             {
                 id: 1,
-                member: "Jung Kook", // 對應 MEMBERS 中的名稱
-                country: "韓國",     // 對應 LOCATIONS 的鍵值 ("韓國" 或 "台灣")
-                city: "首爾",        // 對應 LOCATIONS 中的城市 ("首爾", "釜山", "其他地方", "台北", "其他縣市")
+                member: "Jung Kook",
+                country: "韓國",
+                city: "首爾",
                 title: "GOLDEN MOMENT : 柾國生日特別展覽咖啡廳",
                 cafeName: "Cafe Bomnal (카페 봄날)",
                 address: "首爾特別市麻浦區西橋洞 395-12 (弘大入口站 9號出口步行5分鐘)",
-                date: "2026/08/30 - 2026/09/02",
+                mapUrl: "https://map.naver.com/p/search/서울특별시 마포구 서교동 395-12", // Naver Map 連結
+                mapLabel: "Naver Map", // 按鈕顯示文字（韓國可填 Naver Map，台灣可填 Google Maps）
+                startDate: "2026-11-28", // 開始日期 (YYYY-MM-DD)
+                endDate: "2026-12-05",   // 結束日期 (YYYY-MM-DD)
                 time: "11:00 - 20:00",
                 organizer: "@JK_Golden_97",
                 organizerUrl: "https://twitter.com",
+                isRecommended: true,     // 是否推薦前往 (true / false)
+                recommendNote: "站姐歷年佈置質感極高，現場有大型燈箱與拍貼機，離弘大9號出口超近！", // 推薦註記說明
                 giftInfo: "基本禮：紙杯 + 小卡2張 + 明信片 / 先到禮：每日限量前30名贈送壓克力鑰匙圈",
-                notes: "店內設有大型打卡牆與拍貼機，低消為一杯飲品。",
-                // 多張照片陣列（第一張會作為卡片封面）
+                notes: "低消為一杯飲品，週末下午人潮較多建議早點排隊。",
                 images: [
                     "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
                     "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
@@ -194,18 +204,23 @@
             },
             {
                 id: 2,
-                member: "團體",
+                member: "V",
                 country: "台灣",
                 city: "台北",
-                title: "FESTA 13週年紀念聯展：我們走過的花樣年華",
+                title: "WINTER BEAR : 泰亨冬季生日主題生咖",
                 cafeName: "紫愛你主題咖啡廳 (Purple You Cafe)",
                 address: "台北市中正區羅斯福路三段 283巷 14弄 8號 (公館站 3號出口)",
-                date: "2026/06/12 - 2026/06/15",
+                mapUrl: "https://maps.google.com/?q=台北市中正區羅斯福路三段283巷14弄8號",
+                mapLabel: "Google Maps",
+                startDate: "2026-12-28",
+                endDate: "2026-12-31",
                 time: "12:00 - 20:30",
-                organizer: "@ARMY_TW_Union",
+                organizer: "@V_WinterBear_TW",
                 organizerUrl: "https://instagram.com",
-                giftInfo: "點購週年特調飲品即贈：紀念杯套 + 團體透卡 + 貼紙包；集章活動可兌換限量帆布袋",
-                notes: "假日人潮較多，建議先至主辦 IG 表單預約入場時段。",
+                isRecommended: true,
+                recommendNote: "限定肉桂捲與冬季熱可可超好喝，集章還送精緻絨毛杯套。",
+                giftInfo: "點購生日套餐即贈：絨毛杯套 + 透卡組 + 拍立得小卡；打卡再送貼紙包",
+                notes: "假日採分流制，建議先至主辦 IG 表單預約入場時段。",
                 images: [
                     "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=800&q=80",
                     "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=800&q=80"
@@ -213,17 +228,53 @@
             }
         ];
 
-        // 3. 狀態變數
+        // 3. 篩選狀態變數
         let currentMember = "全部";
         let currentCountry = "全部";
         let currentCity = "";
+        let currentStatus = "全部狀態";
+        let searchQuery = "";
 
         // 燈箱狀態變數
         let currentLightboxImages = [];
         let currentLightboxIndex = 0;
         let currentLightboxTitle = "";
 
-        // 4. 初始化頁面
+        // 4. 自動計算活動狀態函式
+        function getEventStatus(startDateStr, endDateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // 歸零時間，僅比較日期
+
+            const start = new Date(startDateStr + "T00:00:00");
+            const end = new Date(endDateStr + "T23:59:59");
+
+            if (today < start) {
+                return {
+                    label: "即將開始",
+                    badgeClass: "bg-blue-500/90 text-white",
+                    isEnded: false
+                };
+            } else if (today > end) {
+                return {
+                    label: "已結束",
+                    badgeClass: "bg-gray-500/90 text-white",
+                    isEnded: true
+                };
+            } else {
+                return {
+                    label: "進行中",
+                    badgeClass: "bg-emerald-500/90 text-white animate-pulse",
+                    isEnded: false
+                };
+            }
+        }
+
+        // 格式化日期顯示 (2026-11-28 -> 2026/11/28)
+        function formatDateRange(start, end) {
+            return `${start.replace(/-/g, '/')} - ${end.replace(/-/g, '/')}`;
+        }
+
+        // 5. 初始化頁面
         function init() {
             renderFilterButtons();
             renderEvents();
@@ -232,8 +283,7 @@
         // 渲染篩選按鈕
         function renderFilterButtons() {
             // 成員按鈕
-            const memberContainer = document.getElementById("member-filters");
-            memberContainer.innerHTML = MEMBERS.map(member => `
+            document.getElementById("member-filters").innerHTML = MEMBERS.map(member => `
                 <button onclick="selectMember('${member}')" 
                     class="px-3.5 py-1.5 rounded-full text-sm border border-gray-200 bg-gray-50 hover:border-purple-400 transition ${currentMember === member ? 'btn-active' : 'text-gray-700'}">
                     ${member === '團體' ? '💜 團體' : member}
@@ -241,10 +291,9 @@
             `).join('');
 
             // 國家按鈕
-            const countryContainer = document.getElementById("country-filters");
-            countryContainer.innerHTML = Object.keys(LOCATIONS).map(country => `
+            document.getElementById("country-filters").innerHTML = Object.keys(LOCATIONS).map(country => `
                 <button onclick="selectCountry('${country}')" 
-                    class="px-4 py-1.5 rounded-lg text-sm border border-gray-200 bg-gray-50 hover:border-purple-400 transition ${currentCountry === country ? 'btn-active' : 'text-gray-700'}">
+                    class="px-3.5 py-1.5 rounded-lg text-sm border border-gray-200 bg-gray-50 hover:border-purple-400 transition ${currentCountry === country ? 'btn-active' : 'text-gray-700'}">
                     ${country === '韓國' ? '🇰🇷 韓國' : country === '台灣' ? '🇹🇼 台灣' : '🌏 全部地區'}
                 </button>
             `).join('');
@@ -257,16 +306,40 @@
                 cityContainerWrapper.classList.remove("hidden");
                 cityContainer.innerHTML = LOCATIONS[currentCountry].map(city => `
                     <button onclick="selectCity('${city}')" 
-                        class="px-3.5 py-1.5 rounded-lg text-sm border border-gray-200 bg-white hover:border-purple-400 transition ${currentCity === city ? 'sub-btn-active' : 'text-gray-600'}">
+                        class="px-3 py-1.5 rounded-lg text-sm border border-gray-200 bg-white hover:border-purple-400 transition ${currentCity === city ? 'sub-btn-active' : 'text-gray-600'}">
                         ${city}
                     </button>
                 `).join('');
             } else {
                 cityContainerWrapper.classList.add("hidden");
             }
+
+            // 狀態與推薦按鈕
+            document.getElementById("status-filters").innerHTML = STATUS_OPTIONS.map(status => `
+                <button onclick="selectStatus('${status}')" 
+                    class="px-3 py-1.5 rounded-lg text-sm border border-gray-200 bg-gray-50 hover:border-purple-400 transition ${currentStatus === status ? 'btn-active' : 'text-gray-700'}">
+                    ${status}
+                </button>
+            `).join('');
         }
 
-        // 篩選點擊事件
+        // 篩選與搜尋事件處理
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById("clear-search-btn");
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove("hidden");
+            } else {
+                clearBtn.classList.add("hidden");
+            }
+            renderEvents();
+        }
+
+        function clearSearch() {
+            document.getElementById("search-input").value = "";
+            handleSearch("");
+        }
+
         function selectMember(member) {
             currentMember = member;
             renderFilterButtons();
@@ -275,7 +348,6 @@
 
         function selectCountry(country) {
             currentCountry = country;
-            // 切換國家時，預設選取該國家的第一個選項（例如：全部韓國）
             currentCity = country === "全部" ? "" : LOCATIONS[country][0];
             renderFilterButtons();
             renderEvents();
@@ -287,10 +359,18 @@
             renderEvents();
         }
 
+        function selectStatus(status) {
+            currentStatus = status;
+            renderFilterButtons();
+            renderEvents();
+        }
+
         function resetFilters() {
             currentMember = "全部";
             currentCountry = "全部";
             currentCity = "";
+            currentStatus = "全部狀態";
+            clearSearch();
             renderFilterButtons();
             renderEvents();
         }
@@ -301,17 +381,43 @@
             const emptyState = document.getElementById("empty-state");
             const countBadge = document.getElementById("result-count");
 
-            // 執行過濾邏輯
             const filtered = EVENTS_DATA.filter(item => {
+                const statusObj = getEventStatus(item.startDate, item.endDate);
+
+                // 1. 成員過濾
                 const matchMember = currentMember === "全部" || item.member === currentMember;
-                const matchCountry = currentCountry === "全部" || item.country === currentCountry;
                 
+                // 2. 國家與城市過濾
+                const matchCountry = currentCountry === "全部" || item.country === currentCountry;
                 let matchCity = true;
                 if (currentCountry !== "全部" && currentCity && !currentCity.startsWith("全部")) {
                     matchCity = item.city === currentCity;
                 }
 
-                return matchMember && matchCountry && matchCity;
+                // 3. 狀態與推薦過濾
+                let matchStatus = true;
+                if (currentStatus === "⭐ 推薦前往") {
+                    matchStatus = item.isRecommended === true;
+                } else if (currentStatus !== "全部狀態") {
+                    matchStatus = statusObj.label === currentStatus;
+                }
+
+                // 4. 關鍵字搜尋過濾
+                let matchSearch = true;
+                if (searchQuery) {
+                    const searchableText = [
+                        item.title,
+                        item.cafeName,
+                        item.address,
+                        item.giftInfo,
+                        item.organizer,
+                        item.recommendNote || "",
+                        item.notes || ""
+                    ].join(" ").toLowerCase();
+                    matchSearch = searchableText.includes(searchQuery);
+                }
+
+                return matchMember && matchCountry && matchCity && matchStatus && matchSearch;
             });
 
             countBadge.textContent = `${filtered.length} 場`;
@@ -324,21 +430,36 @@
 
             emptyState.classList.add("hidden");
 
-            grid.innerHTML = filtered.map(event => `
-                <article class="bg-white rounded-2xl shadow-sm hover:shadow-md transition border border-purple-100 overflow-hidden flex flex-col">
+            grid.innerHTML = filtered.map(event => {
+                const statusObj = getEventStatus(event.startDate, event.endDate);
+
+                return `
+                <article class="bg-white rounded-2xl shadow-sm hover:shadow-md transition border ${event.isRecommended ? 'border-amber-300 ring-1 ring-amber-200/50' : 'border-purple-100'} overflow-hidden flex flex-col ${statusObj.isEnded ? 'opacity-80' : ''}">
                     
-                    <!-- 圖片區 (點擊開啟燈箱) -->
+                    <!-- 圖片區 -->
                     <div class="relative h-64 bg-gray-100 cursor-pointer group overflow-hidden" onclick="openLightbox(${event.id}, 0)">
-                        <img src="${event.images[0]}" alt="${event.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <img src="${event.images[0]}" alt="${event.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 ${statusObj.isEnded ? 'grayscale-[30%]' : ''}">
                         
-                        <!-- 左上角標籤 -->
-                        <div class="absolute top-3 left-3 flex gap-1.5">
-                            <span class="bg-purple-600/90 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                        <!-- 左上角：成員與地點標籤 -->
+                        <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                            <span class="bg-purple-600/95 backdrop-blur-sm text-white text-xs font-bold px-3 py-1 rounded-full shadow">
                                 ${event.member}
                             </span>
-                            <span class="bg-black/60 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full">
+                            <span class="bg-black/65 backdrop-blur-sm text-white text-xs px-2.5 py-1 rounded-full">
                                 ${event.country} · ${event.city}
                             </span>
+                        </div>
+
+                        <!-- 右上角：活動狀態 & 推薦徽章 -->
+                        <div class="absolute top-3 right-3 flex flex-col items-end gap-1.5">
+                            <span class="${statusObj.badgeClass} backdrop-blur-sm text-xs font-bold px-3 py-1 rounded-full shadow">
+                                ${statusObj.label}
+                            </span>
+                            ${event.isRecommended ? `
+                                <span class="bg-amber-400 text-amber-950 text-xs font-extrabold px-2.5 py-1 rounded-full shadow flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-[10px]"></i> 推薦前往
+                                </span>
+                            ` : ''}
                         </div>
 
                         <!-- 右下角多圖提示 -->
@@ -348,7 +469,7 @@
                         </div>
                     </div>
 
-                    <!-- 縮圖預覽列 (如果有超過1張圖) -->
+                    <!-- 縮圖預覽列 -->
                     ${event.images.length > 1 ? `
                         <div class="flex gap-2 px-5 pt-3 overflow-x-auto no-scrollbar">
                             ${event.images.map((img, idx) => `
@@ -365,17 +486,37 @@
                                 ${event.title}
                             </h3>
 
+                            <!-- 推薦前往專屬註記框 -->
+                            ${event.isRecommended && event.recommendNote ? `
+                                <div class="mb-3.5 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2.5">
+                                    <span class="text-amber-500 text-base leading-none mt-0.5">⭐</span>
+                                    <div class="text-xs text-amber-950">
+                                        <span class="font-bold text-amber-800 block mb-0.5">推薦理由：</span>
+                                        <span>${event.recommendNote}</span>
+                                    </div>
+                                </div>
+                            ` : ''}
+
                             <ul class="space-y-2.5 text-sm text-gray-600">
                                 <li class="flex items-start gap-2.5">
                                     <i class="fa-solid fa-store text-purple-500 mt-1 w-4 text-center"></i>
-                                    <div>
-                                        <span class="font-semibold text-gray-800">${event.cafeName}</span>
-                                        <p class="text-xs text-gray-500 mt-0.5">${event.address}</p>
+                                    <div class="flex-1">
+                                        <div class="flex flex-wrap items-center justify-between gap-2">
+                                            <span class="font-semibold text-gray-800">${event.cafeName}</span>
+                                            ${event.mapUrl ? `
+                                                <a href="${event.mapUrl}" target="_blank" rel="noopener noreferrer" 
+                                                   class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md ${event.country === '韓國' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100'} transition">
+                                                    <i class="fa-solid fa-map-location-dot"></i>
+                                                    <span>${event.mapLabel || '開啟地圖'}</span>
+                                                </a>
+                                            ` : ''}
+                                        </div>
+                                        <p class="text-xs text-gray-500 mt-1">${event.address}</p>
                                     </div>
                                 </li>
                                 <li class="flex items-center gap-2.5">
                                     <i class="fa-regular fa-calendar text-purple-500 w-4 text-center"></i>
-                                    <span>${event.date} <span class="text-gray-400 mx-1">|</span> ${event.time}</span>
+                                    <span>${formatDateRange(event.startDate, event.endDate)} <span class="text-gray-400 mx-1">|</span> ${event.time}</span>
                                 </li>
                                 <li class="flex items-start gap-2.5">
                                     <i class="fa-solid fa-gift text-purple-500 mt-1 w-4 text-center"></i>
@@ -401,7 +542,8 @@
                         </div>
                     </div>
                 </article>
-            `).join('');
+                `;
+            }).join('');
         }
 
         // ==========================================
@@ -417,12 +559,12 @@
 
             updateLightboxUI();
             document.getElementById("lightbox").classList.remove("hidden");
-            document.body.style.overflow = "hidden"; // 鎖定背景捲動
+            document.body.style.overflow = "hidden";
         }
 
         function closeLightbox() {
             document.getElementById("lightbox").classList.add("hidden");
-            document.body.style.overflow = "auto"; // 恢復背景捲動
+            document.body.style.overflow = "auto";
         }
 
         function changeLightboxImage(step) {
@@ -446,7 +588,6 @@
             captionEl.textContent = currentLightboxTitle;
             counterEl.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
 
-            // 若只有一張照片則隱藏左右切換箭頭
             if (currentLightboxImages.length <= 1) {
                 prevBtn.classList.add("hidden");
                 nextBtn.classList.add("hidden");
@@ -456,7 +597,6 @@
             }
         }
 
-        // 鍵盤支援 (ESC 關閉、左右鍵切換圖片)
         document.addEventListener("keydown", (e) => {
             const lightbox = document.getElementById("lightbox");
             if (lightbox.classList.contains("hidden")) return;
@@ -466,12 +606,10 @@
             if (e.key === "ArrowRight") changeLightboxImage(1);
         });
 
-        // 點擊燈箱黑色背景處關閉
         document.getElementById("lightbox").addEventListener("click", (e) => {
             if (e.target.id === "lightbox") closeLightbox();
         });
 
-        // 啟動程式
         init();
     </script>
 </body>
