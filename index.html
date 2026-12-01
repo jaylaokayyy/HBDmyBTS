@@ -225,6 +225,31 @@
                     "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=800&q=80",
                     "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=800&q=80"
                 ]
+            },
+            {
+                id: 3,
+                member: "Jin",
+                country: "台灣",
+                city: "台北",
+                title: "DEAR MY MOON : 碩珍生咖",
+                cafeName: "紫愛你主題咖啡廳 (Purple You Cafe)",
+                address: "台北市中正區羅斯福路三段 283巷 14弄 8號 (公館站 3號出口)",
+                mapUrl: "https://maps.google.com/?q=台北市中正區羅斯福路三段283巷14弄8號",
+                mapLabel: "Google Maps",
+                startDate: "2026-12-28",
+                endDate: "2026-12-31",
+                time: "12:00 - 20:30",
+                organizer: "@ONLY4JIN_TW",
+                organizerUrl: "https://instagram.com",
+                isRecommended: true,
+                recommendNote: "限定肉桂捲與冬季熱可可超好喝，集章還送精緻絨毛杯套。",
+                giftInfo: "點購生日套餐即贈：絨毛杯套 + 透卡組 + 拍立得小卡；打卡再送貼紙包",
+                hashtags: ["#GOLDEN_MOMENT_JK", "#정국생일축하해", "#HappyJungKookDay"],
+                notes: "假日採分流制，建議先至主辦 IG 表單預約入場時段。",
+                images: [
+                    "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=800&q=80"
+                ]
             }
         ];
 
@@ -527,6 +552,23 @@
                                     <i class="fa-solid fa-circle-info text-purple-500 mt-0.5 w-4 text-center"></i>
                                     <span>${event.notes}</span>
                                 </li>
+                                ${event.hashtags && event.hashtags.length > 0 ? `
+                               <li class="flex items-start gap-2.5">
+                                   <i class="fa-solid fa-hashtag text-purple-500 mt-1.5 w-4 text-center"></i>
+                                   <div class="flex-1 flex flex-wrap items-center gap-1.5">
+                                       ${event.hashtags.map(tag => `
+                                           <span class="bg-purple-50 text-purple-700 border border-purple-200 text-xs px-2 py-0.5 rounded-md font-medium select-all">
+                                               ${tag}
+                                           </span>
+                                       `).join('')}
+                                       <button onclick="copyHashtags(this, '${event.hashtags.join(' ')}')" 
+                                           class="ml-1 inline-flex items-center gap-1 text-xs text-gray-500 hover:text-purple-700 bg-gray-100 hover:bg-purple-100 px-2 py-0.5 rounded-md transition cursor-pointer"
+                                           title="一鍵複製全部 Hashtags">
+                                           <i class="fa-regular fa-copy"></i>
+                                           <span>複製</span>
+                                       </button>
+                                   </div>
+                               </li>
                                 ` : ''}
                             </ul>
                         </div>
@@ -609,6 +651,27 @@
         document.getElementById("lightbox").addEventListener("click", (e) => {
             if (e.target.id === "lightbox") closeLightbox();
         });
+
+            // ==========================================
+// 一鍵複製 Hashtags 功能
+// ==========================================
+function copyHashtags(btnElement, textToCopy) {
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        const originalHTML = btnElement.innerHTML;
+        
+        // 切換為成功提示樣式
+        btnElement.innerHTML = `<i class="fa-solid fa-check text-emerald-600"></i> <span class="text-emerald-700 font-semibold">已複製！</span>`;
+        btnElement.classList.add("bg-emerald-50", "border", "border-emerald-200");
+
+        // 1.5 秒後恢復原狀
+        setTimeout(() => {
+            btnElement.innerHTML = originalHTML;
+            btnElement.classList.remove("bg-emerald-50", "border", "border-emerald-200");
+        }, 1500);
+    }).catch(err => {
+        alert("複製失敗，請手動選取文字複製：" + textToCopy);
+    });
+}
 
         init();
     </script>
